@@ -20,19 +20,22 @@ add_test_framework()
   fi
 }
 
-# Install the newest Catch2 release. GitHub redirects releases/latest to the
-# newest release's tag, which is resolved here at build time so a rebuild
-# picks up the next release by itself.
+# Install the newest Catch2 release, resolved here at build time so a rebuild
+# picks up the next release by itself. The newest is the highest vX.Y.Z tag,
+# not GitHub's releases/latest, which names whichever release was published
+# last, so a patch to an older line would win. git reads the tags without
+# the API, which rate limits by IP.
 apt-get update
-apt-get install --yes cmake curl
-readonly CATCH2_LATEST_URL=$(curl --silent --fail --output /dev/null --write-out '%{redirect_url}' \
-  https://github.com/catchorg/Catch2/releases/latest)
-readonly CATCH2_TAG="${CATCH2_LATEST_URL##*/}"
+apt-get install --yes cmake curl git
+readonly CATCH2_TAG=$(git ls-remote --tags --refs https://github.com/catchorg/Catch2.git \
+  | sed --quiet 's|.*refs/tags/\(v[0-9][0-9]*\.[0-9][0-9]*\.[0-9][0-9]*\)$|\1|p' \
+  | sort --version-sort \
+  | tail -n 1)
 
-# An empty tag means the redirect could not be read or has changed shape,
+# An empty tag means the tags could not be read or have changed shape,
 # not that Catch2 stopped releasing, so stop rather than install nothing.
 if [ -z "${CATCH2_TAG}" ]; then
-  echo 'Found no Catch2 release tag at github.com/catchorg/Catch2' >&2
+  echo 'Found no Catch2 vX.Y.Z tag at github.com/catchorg/Catch2' >&2
   exit 1
 fi
 
