@@ -1,4 +1,4 @@
-FROM ghcr.io/cyber-dojo-languages/clangplusplus:360d01e@sha256:f3a461c01a4332f354312755732c329f4e7e6ab02cb284cbd5438baecfd99048
+FROM ghcr.io/cyber-dojo-languages/clangplusplus:360d01e@sha256:2a2f61e4d1e716d21a6fda9703fe9767d41304121a784bc6d8e64e6584b4c363
 LABEL maintainer=jon@jaggersoft.com
 
 COPY install.sh .
